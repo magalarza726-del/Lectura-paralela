@@ -1,0 +1,23 @@
+{
+  "canonicalStructure": "Estructura única de 75 bloques completos para los capítulos 0–5. El inglés se usó como índice técnico porque las ediciones completas en inglés, francés, portugués y mandarín coincidían uno a uno; las divisiones extra del español y japonés se unieron sin omitir texto.",
+  "alignedCompleteSources": {
+    "es": "Entrenamiento de palabras basicas(3).docx",
+    "en": "English_A1-A2_Parallel_Story(2).docx",
+    "fr": "French_A1-A2_Parallel_Story(2).docx",
+    "pt": "Portuguese_Brazilian_A1-A2_Parallel_Story(1).docx",
+    "ja": "Entrenamiento_de_palabras_basicas_Japones_A1-A2(2).docx",
+    "zh": "Mandarin_A1-A2_Parallel_Story(1).docx"
+  },
+  "expandedToCanonicalStructure": {
+    "de": "Reescrito en alemán A1-A2 usando la historia completa; no usa la edición resumida",
+    "it": "Reescrito en italiano A1-A2 usando la historia completa; no usa la edición resumida",
+    "hi": "Reescrito en hindi A1-A2 usando la historia completa; no usa la edición resumida",
+    "ru": "Reescrito en ruso A1-A2 usando la historia completa; no usa la edición resumida"
+  },
+  "transliteration": {
+    "zh": "ICU Han-Latin sobre el documento mandarín completo",
+    "hi": "ICU Devanagari-Latin",
+    "ru": "ICU Russian-Latin/BGN",
+    "ja": "Rōmaji generado en el navegador mediante Kuroshiro/Kuromoji"
+  }
+}

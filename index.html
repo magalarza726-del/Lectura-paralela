@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e8">
+  <meta name="description" content="Lectura paralela: historias A1-A2 en dos idiomas con audio y práctica de pronunciación.">
+  <title>Lectura paralela</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Lectura paralela, inicio">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-name">Lectura paralela</span>
+      </a>
+
+      <div class="topbar-controls" aria-label="Controles de lectura">
+        <button class="icon-button" id="previousPageTop" type="button" aria-label="Página anterior">←</button>
+
+        <label class="select-control chapter-control">
+          <span class="select-label">Capítulo</span>
+          <select id="chapterSelect" aria-label="Seleccionar capítulo"></select>
+        </label>
+
+        <label class="select-control page-control">
+          <span class="select-label">Párrafos visibles</span>
+          <select id="pageSelect" aria-label="Seleccionar párrafos visibles"></select>
+        </label>
+
+        <button class="icon-button" id="nextPageTop" type="button" aria-label="Página siguiente">→</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-button" id="infoButton" type="button" aria-label="Información sobre las ediciones y la evaluación">?</button>
+        <button class="icon-button" id="themeButton" type="button" aria-label="Cambiar modo de lectura">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="reader-spread" aria-label="Lectura en dos idiomas">
+        <article class="language-page" id="leftPage">
+          <header class="page-header">
+            <label class="language-select-wrap">
+              <span class="language-dot" id="leftLanguageDot" aria-hidden="true"></span>
+              <span class="sr-only">Idioma del lado izquierdo</span>
+              <select class="language-select" id="leftLanguageSelect"></select>
+            </label>
+            <p class="language-subtitle" id="leftLanguageSubtitle"></p>
+          </header>
+          <div class="paragraph-list" id="leftParagraphs"></div>
+        </article>
+
+        <article class="language-page" id="rightPage">
+          <header class="page-header">
+            <label class="language-select-wrap">
+              <span class="language-dot" id="rightLanguageDot" aria-hidden="true"></span>
+              <span class="sr-only">Idioma del lado derecho</span>
+              <select class="language-select" id="rightLanguageSelect"></select>
+            </label>
+            <p class="language-subtitle" id="rightLanguageSubtitle"></p>
+          </header>
+          <div class="paragraph-list" id="rightParagraphs"></div>
+        </article>
+      </section>
+
+      <nav class="bottom-navigation" aria-label="Navegación entre páginas">
+        <button class="nav-button" id="previousPage" type="button">← <span>Página anterior</span></button>
+        <div class="page-dots" id="pageDots" aria-label="Progreso del capítulo"></div>
+        <button class="nav-button nav-button-primary" id="nextPage" type="button"><span>Página siguiente</span> →</button>
+      </nav>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="info-dialog" id="infoDialog">
+    <form method="dialog">
+      <button class="dialog-close" aria-label="Cerrar">×</button>
+      <h2>Organización de la lectura</h2>
+      <p>Todos los idiomas usan una única estructura canónica completa. Cada identificador representa exactamente el mismo bloque narrativo en ambos lados.</p>
+      <p>Las antiguas versiones resumidas de alemán, italiano, hindi y ruso no se usan en esta edición. Esos idiomas fueron ampliados de manera natural a nivel A1–A2 para conservar todas las escenas y diálogos de los capítulos 0 al 5.</p>
+      <p>Mandarín, hindi y ruso muestran transliteración. El rōmaji japonés se genera al abrir la aplicación; si no hay conexión, el texto japonés y el audio siguen disponibles.</p>
+      <h2>Cómo funcionan las notas</h2>
+      <p><strong>Coincidencia</strong> compara el texto reconocido por el navegador con el párrafo original.</p>
+      <p><strong>Precisión</strong> estima cuántas palabras o caracteres fueron reconocidos correctamente.</p>
+      <p><strong>Fluidez</strong> compara la duración de tu lectura con un ritmo de referencia.</p>
+      <p class="dialog-note">Esta evaluación es básica y depende del reconocimiento de voz disponible en el navegador. No sustituye un análisis fonético especializado.</p>
+      <button class="dialog-button" value="close">Entendido</button>
+    </form>
+  </dialog>
+
+  <template id="paragraphTemplate">
+    <section class="paragraph-block">
+      <div class="paragraph-main">
+        <div class="paragraph-text-wrap">
+          <p class="paragraph-text"></p>
+          <p class="transliteration"></p>
+        </div>
+        <div class="paragraph-actions">
+          <button class="small-action listen-button" type="button" aria-label="Escuchar párrafo" title="Escuchar párrafo">
+            <span aria-hidden="true">🔊</span>
+          </button>
+          <button class="small-action record-button" type="button" aria-label="Grabar pronunciación" title="Grabar pronunciación">
+            <span aria-hidden="true">🎙</span>
+          </button>
+          <button class="small-action playback-button" type="button" aria-label="Escuchar mi grabación" title="Escuchar mi grabación" hidden>
+            <span aria-hidden="true">▶</span>
+          </button>
+        </div>
+      </div>
+      <p class="recording-status" aria-live="polite"></p>
+      <div class="score-row" aria-label="Notas de pronunciación">
+        <span>Precisión <strong class="precision-score">—/100</strong></span>
+        <span>Fluidez <strong class="fluency-score">—/100</strong></span>
+        <span>Coincidencia <strong class="match-score">—/100</strong></span>
+      </div>
+    </section>
+  </template>
+
+  <script src="data/story-data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/kuroshiro@1.2.0/dist/kuroshiro.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/kuroshiro-analyzer-kuromoji@1.1.0/dist/kuroshiro-analyzer-kuromoji.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
