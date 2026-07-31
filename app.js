@@ -4,7 +4,8 @@
   const data = window.STORY_DATA;
   if (!data) throw new Error('No se pudo cargar la historia.');
 
-  const STORAGE_KEY = 'lectura-paralela:v3';
+  const STORAGE_KEY = 'lectura-paralela:v4';
+  const LEGACY_STORAGE_KEY = 'lectura-paralela:v3';
   const RESULTS_KEY = 'lectura-paralela:results:v3';
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const PARAGRAPHS_PER_PAGE = data.app.paragraphsPerPage || 4;
@@ -31,14 +32,42 @@
     template: document.getElementById('paragraphTemplate'),
     infoButton: document.getElementById('infoButton'),
     infoDialog: document.getElementById('infoDialog'),
-    themeButton: document.getElementById('themeButton')
+    themeButton: document.getElementById('themeButton'),
+    developerButton: document.getElementById('developerButton'),
+    developerDialog: document.getElementById('developerDialog'),
+    developerClose: document.querySelector('.developer-close'),
+    devChapterSelect: document.getElementById('devChapterSelect'),
+    devNewChapter: document.getElementById('devNewChapter'),
+    devExport: document.getElementById('devExport'),
+    devImport: document.getElementById('devImport'),
+    devImportFile: document.getElementById('devImportFile'),
+    devChapterId: document.getElementById('devChapterId'),
+    devTitle: document.getElementById('devTitle'),
+    devLanguage: document.getElementById('devLanguage'),
+    devSegmentation: document.getElementById('devSegmentation'),
+    devMaxCharsWrap: document.getElementById('devMaxCharsWrap'),
+    devMaxChars: document.getElementById('devMaxChars'),
+    devDelimiterWrap: document.getElementById('devDelimiterWrap'),
+    devDelimiter: document.getElementById('devDelimiter'),
+    devText: document.getElementById('devText'),
+    devTransliterationWrap: document.getElementById('devTransliterationWrap'),
+    devTransliterationLabel: document.getElementById('devTransliterationLabel'),
+    devTransliteration: document.getElementById('devTransliteration'),
+    devPreview: document.getElementById('devPreview'),
+    devSaveLanguage: document.getElementById('devSaveLanguage'),
+    devDeleteChapter: document.getElementById('devDeleteChapter'),
+    devMessage: document.getElementById('devMessage'),
+    devCanonicalCount: document.getElementById('devCanonicalCount'),
+    devCompletion: document.getElementById('devCompletion'),
+    devLanguageStatus: document.getElementById('devLanguageStatus'),
+    devPreviewList: document.getElementById('devPreviewList')
   };
 
-  const saved = safeParse(localStorage.getItem(STORAGE_KEY), {});
+  const saved = safeParse(localStorage.getItem(STORAGE_KEY), safeParse(localStorage.getItem(LEGACY_STORAGE_KEY), {}));
   const languageCodes = Object.keys(data.languages);
-  const chapterIds = data.app.chapterOrder.map(Number);
+  let chapterIds = data.app.chapterOrder.map(Number);
   const state = {
-    chapterId: chapterIds.includes(Number(saved.chapterId)) ? Number(saved.chapterId) : 0,
+    chapterId: Number.isInteger(Number(saved.chapterId)) ? Number(saved.chapterId) : 0,
     pageIndex: Number.isInteger(saved.pageIndex) ? saved.pageIndex : 0,
     leftLanguage: languageCodes.includes(saved.leftLanguage) ? saved.leftLanguage : 'ja',
     rightLanguage: languageCodes.includes(saved.rightLanguage) ? saved.rightLanguage : 'de',
@@ -54,11 +83,25 @@
 
   init();
 
-  function init() {
+  async function init() {
     document.documentElement.dataset.theme = state.theme;
+    try {
+      await window.DeveloperMode?.loadAndMerge(data);
+    } catch (error) {
+      console.warn('No se pudieron cargar los capítulos personalizados.', error);
+    }
+    refreshChapterIds();
+    if (!chapterIds.includes(Number(state.chapterId))) state.chapterId = chapterIds[0] ?? 0;
+
     populateChapterSelector();
     populateLanguageSelectors();
     attachEvents();
+    window.DeveloperMode?.initUI({
+      data,
+      elements,
+      showToast,
+      onDataChanged: reloadCustomChapters
+    });
     clampPage();
     render();
 
@@ -67,9 +110,32 @@
     }
   }
 
+  function refreshChapterIds() {
+    chapterIds = data.app.chapterOrder.map(Number).filter(Number.isFinite);
+  }
+
+  async function reloadCustomChapters(preferredId = null, deletedId = null) {
+    await window.DeveloperMode.loadAndMerge(data);
+    refreshChapterIds();
+    populateChapterSelector();
+
+    if (deletedId !== null && Number(state.chapterId) === Number(deletedId)) {
+      state.chapterId = chapterIds[0] ?? 0;
+      state.pageIndex = 0;
+    } else if (preferredId !== null && chapterIds.includes(Number(preferredId))) {
+      state.chapterId = Number(preferredId);
+      state.pageIndex = 0;
+    } else if (!chapterIds.includes(Number(state.chapterId))) {
+      state.chapterId = chapterIds[0] ?? 0;
+      state.pageIndex = 0;
+    }
+    persistState();
+    render();
+  }
+
   function populateChapterSelector() {
     elements.chapter.innerHTML = data.app.chapters
-      .map(chapter => `<option value="${chapter.id}">${chapter.id} · ${escapeHtml(chapter.title)}</option>`)
+      .map(chapter => `<option value="${chapter.id}">${chapter.id} · ${escapeHtml(chapter.title)}${chapter.custom ? ' · Personalizado' : ''}</option>`)
       .join('');
     elements.chapter.value = String(state.chapterId);
   }
@@ -85,8 +151,12 @@
   }
 
   function populatePageSelector(pageCount) {
-    const total = chapterParagraphs(state.leftLanguage).length;
+    const total = Math.max(
+      chapterParagraphs(state.leftLanguage).length,
+      chapterParagraphs(state.rightLanguage).length
+    );
     elements.page.innerHTML = Array.from({ length: pageCount }, (_, index) => {
+      if (!total) return `<option value="${index}">Sin contenido en los idiomas elegidos</option>`;
       const first = index * PARAGRAPHS_PER_PAGE + 1;
       const last = Math.min(total, first + PARAGRAPHS_PER_PAGE - 1);
       return `<option value="${index}">Párrafos ${first}–${last} de ${total}</option>`;
@@ -105,6 +175,7 @@
     elements.nextTop.addEventListener('click', () => goToPage(state.pageIndex + 1));
     elements.infoButton.addEventListener('click', () => elements.infoDialog.showModal());
     elements.themeButton.addEventListener('click', toggleTheme);
+    elements.developerClose.addEventListener('click', () => elements.developerDialog.close());
     document.addEventListener('keydown', handleKeyboardNavigation);
   }
 
@@ -153,7 +224,7 @@
   }
 
   function currentChapter() {
-    return data.chapters[String(state.chapterId)];
+    return data.chapters[String(state.chapterId)] || { title: '', content: {} };
   }
 
   function chapterParagraphs(languageCode) {
@@ -165,7 +236,10 @@
   }
 
   function pairPageCount() {
-    return pageCountForLanguage(state.leftLanguage);
+    return Math.max(
+      pageCountForLanguage(state.leftLanguage),
+      pageCountForLanguage(state.rightLanguage)
+    );
   }
 
   function mapPairPageToLanguage() {
@@ -228,12 +302,16 @@
 
     const firstVisible = start + 1;
     const lastVisible = Math.min(content.length, start + visibleParagraphs.length);
-    subtitle.textContent = `${meta.nativeName} · Párrafos ${firstVisible}–${lastVisible} de ${content.length}`;
+    subtitle.textContent = content.length
+      ? `${meta.nativeName} · Párrafos ${firstVisible}–${lastVisible} de ${content.length}`
+      : `${meta.nativeName} · Este capítulo todavía no se ha agregado en este idioma`;
     dot.style.background = meta.color;
     container.innerHTML = '';
 
     if (!visibleParagraphs.length) {
-      container.innerHTML = '<p class="empty-page">No hay texto disponible en esta página.</p>';
+      container.innerHTML = content.length
+        ? '<p class="empty-page">No hay texto disponible en esta página.</p>'
+        : '<div class="missing-language"><strong>Idioma pendiente</strong><p>Abre el modo desarrollador y agrega este capítulo en el idioma seleccionado. Las bocinas y los micrófonos aparecerán automáticamente en cada sección guardada.</p></div>';
       return;
     }
 

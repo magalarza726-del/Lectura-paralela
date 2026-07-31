@@ -1,7 +1,7 @@
 {
   "name": "Lectura paralela",
   "short_name": "Lectura paralela",
-  "description": "Lectura paralela A1-A2 en diez idiomas, con capítulos 0–5 alineados, audio y práctica de pronunciación.",
+  "description": "Lectura paralela A1-A2 en diez idiomas, con capítulos ampliables, lectura alineada, audio y práctica de pronunciación.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ebe7df",

@@ -1,9 +1,10 @@
-const CACHE = 'lectura-paralela-v3.0.0';
+const CACHE = 'lectura-paralela-v4.0.0';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './developer.js',
   './data/story-data.js',
   './data/source-map.json',
   './data/build-report.json',

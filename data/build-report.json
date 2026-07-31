@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "canonicalLanguage": "en",
   "chapterBlockCounts": {
     "0": 9,
@@ -121,5 +121,19 @@
       }
     }
   },
-  "notes": []
+  "notes": [
+    "Los capítulos personalizados se cargan en tiempo de ejecución y no modifican story-data.js."
+  ],
+  "developerMode": {
+    "storage": "IndexedDB",
+    "segmentationMethods": [
+      "flexible-paragraphs",
+      "blank-line-paragraphs",
+      "line-breaks",
+      "sentence-groups",
+      "manual-delimiter"
+    ],
+    "alignmentRule": "El primer idioma establece el conteo canónico; los demás idiomas deben coincidir.",
+    "exportImport": "JSON de capítulos personalizados"
+  }
 }

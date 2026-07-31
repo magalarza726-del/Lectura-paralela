@@ -35,6 +35,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="developer-button" id="developerButton" type="button" aria-label="Abrir modo desarrollador" title="Modo desarrollador">DEV</button>
         <button class="icon-button" id="infoButton" type="button" aria-label="Información sobre las ediciones y la evaluación">?</button>
         <button class="icon-button" id="themeButton" type="button" aria-label="Cambiar modo de lectura">◐</button>
       </div>
@@ -89,8 +90,127 @@
       <p><strong>Precisión</strong> estima cuántas palabras o caracteres fueron reconocidos correctamente.</p>
       <p><strong>Fluidez</strong> compara la duración de tu lectura con un ritmo de referencia.</p>
       <p class="dialog-note">Esta evaluación es básica y depende del reconocimiento de voz disponible en el navegador. No sustituye un análisis fonético especializado.</p>
+      <h2>Modo desarrollador</h2>
+      <p>Los capítulos personalizados se guardan en el navegador mediante IndexedDB. La primera lengua define la estructura canónica; los demás idiomas deben tener exactamente la misma cantidad de secciones. Puedes exportarlos a JSON para conservar una copia o moverlos a otro dispositivo.</p>
       <button class="dialog-button" value="close">Entendido</button>
     </form>
+  </dialog>
+
+
+
+  <dialog class="developer-dialog" id="developerDialog">
+    <div class="developer-shell">
+      <header class="developer-header">
+        <div>
+          <p class="developer-eyebrow">Modo desarrollador</p>
+          <h2>Biblioteca ampliable</h2>
+          <p>Agrega capítulos nuevos sin modificar los capítulos originales. La primera lengua guardada define la cantidad canónica de secciones.</p>
+        </div>
+        <button class="dialog-close developer-close" type="button" aria-label="Cerrar modo desarrollador">×</button>
+      </header>
+
+      <div class="developer-toolbar">
+        <label class="developer-field developer-chapter-picker">
+          <span>Capítulo personalizado</span>
+          <select id="devChapterSelect"></select>
+        </label>
+        <button class="secondary-button" id="devNewChapter" type="button">＋ Nuevo</button>
+        <button class="secondary-button" id="devExport" type="button">Exportar JSON</button>
+        <button class="secondary-button" id="devImport" type="button">Importar JSON</button>
+        <input id="devImportFile" type="file" accept="application/json,.json" hidden>
+      </div>
+
+      <div class="developer-grid">
+        <section class="developer-editor" aria-label="Editor del capítulo">
+          <div class="developer-fields two-columns">
+            <label class="developer-field">
+              <span>Número</span>
+              <input id="devChapterId" type="number" min="0" step="1">
+            </label>
+            <label class="developer-field">
+              <span>Título</span>
+              <input id="devTitle" type="text" maxlength="120" placeholder="Ej. Un viaje inesperado">
+            </label>
+          </div>
+
+          <div class="developer-fields two-columns">
+            <label class="developer-field">
+              <span>Idioma que vas a agregar</span>
+              <select id="devLanguage"></select>
+            </label>
+            <label class="developer-field">
+              <span>Método de seccionamiento</span>
+              <select id="devSegmentation">
+                <option value="flexible">Párrafos completos + límite flexible</option>
+                <option value="paragraphs">Cada párrafo separado por línea vacía</option>
+                <option value="lines">Cada salto de línea</option>
+                <option value="sentences">Agrupar oraciones hasta el límite</option>
+                <option value="manual">Separador manual</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="developer-fields two-columns compact-fields">
+            <label class="developer-field" id="devMaxCharsWrap">
+              <span>Máximo orientativo</span>
+              <input id="devMaxChars" type="number" min="100" max="5000" step="50" value="500">
+              <small>En el modo flexible, un párrafo completo puede superar este valor.</small>
+            </label>
+            <label class="developer-field" id="devDelimiterWrap" hidden>
+              <span>Separador entre secciones</span>
+              <input id="devDelimiter" type="text" value="---" maxlength="20">
+              <small>Colócalo solo en una línea entre bloques equivalentes.</small>
+            </label>
+          </div>
+
+          <label class="developer-field textarea-field">
+            <span>Texto del capítulo en este idioma</span>
+            <textarea id="devText" rows="14" placeholder="Pega aquí el capítulo completo. Separa los párrafos con una línea vacía."></textarea>
+          </label>
+
+          <label class="developer-field textarea-field" id="devTransliterationWrap" hidden>
+            <span id="devTransliterationLabel">Transliteración opcional</span>
+            <textarea id="devTransliteration" rows="8" placeholder="Debe producir exactamente la misma cantidad de secciones que el texto principal."></textarea>
+          </label>
+
+          <div class="developer-actions">
+            <button class="secondary-button" id="devPreview" type="button">Vista previa</button>
+            <button class="primary-button" id="devSaveLanguage" type="button">Guardar este idioma</button>
+          </div>
+          <p class="developer-message" id="devMessage" data-type="neutral" aria-live="polite"></p>
+        </section>
+
+        <aside class="developer-inspector" aria-label="Estado y vista previa">
+          <section class="developer-card canonical-card">
+            <div>
+              <span>Secciones canónicas</span>
+              <strong id="devCanonicalCount">—</strong>
+            </div>
+            <p id="devCompletion">El primer idioma guardado establecerá la estructura canónica.</p>
+          </section>
+
+          <section class="developer-card">
+            <h3>Idiomas del capítulo</h3>
+            <div class="language-status-grid" id="devLanguageStatus"></div>
+          </section>
+
+          <section class="developer-card preview-card">
+            <h3>Secciones detectadas</h3>
+            <div class="developer-preview-list" id="devPreviewList">
+              <p class="developer-empty">La vista previa aparecerá aquí.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="developer-footer">
+        <div>
+          <strong>Protección contra mezclas:</strong>
+          <span>la app no fusiona ni reordena secciones. Cada idioma debe coincidir con la cantidad canónica.</span>
+        </div>
+        <button class="danger-button" id="devDeleteChapter" type="button" disabled>Eliminar capítulo</button>
+      </footer>
+    </div>
   </dialog>
 
   <template id="paragraphTemplate">
@@ -122,6 +242,7 @@
   </template>
 
   <script src="data/story-data.js"></script>
+  <script src="developer.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/kuroshiro@1.2.0/dist/kuroshiro.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/kuroshiro-analyzer-kuromoji@1.1.0/dist/kuroshiro-analyzer-kuromoji.min.js"></script>
   <script src="app.js"></script>

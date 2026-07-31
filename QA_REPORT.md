@@ -1,61 +1,34 @@
-# Informe de control — Lectura paralela v0.3
+# QA — Lectura paralela v0.4
 
-## Resultado estructural
+## Verificaciones estructurales
 
-| Capítulo | Bloques por idioma |
-|---|---:|
-| 0. Presentación | 9 |
-| 1. Tiempo, números y fechas | 10 |
-| 2. Familia y transporte | 11 |
-| 3. Nuevas rutinas | 14 |
-| 4. Una tarde de cine | 16 |
-| 5. El anillo perfecto | 15 |
-| **Total** | **75** |
+- Los capítulos originales 0–5 permanecen en `story-data.js` sin alteraciones de contenido.
+- El modo desarrollador almacena capítulos separados mediante IndexedDB.
+- Los identificadores de los capítulos originales no pueden sobrescribirse.
+- Cada capítulo personalizado mantiene una cantidad canónica de secciones.
+- Un idioma no puede guardarse si su número de secciones difiere de la estructura canónica.
+- La transliteración, cuando se proporciona, debe tener el mismo número de secciones que el texto principal.
+- Los capítulos personalizados se integran en el selector sin modificar la fuente estática.
+- Las bocinas y micrófonos se generan con la misma plantilla usada por los capítulos originales.
 
-Los diez idiomas tienen exactamente los mismos 75 identificadores, en el mismo orden y repartidos de la misma manera entre los seis capítulos.
+## Métodos comprobados
 
-## Reglas aplicadas
+- Párrafos completos con límite flexible.
+- Separación por líneas vacías.
+- Separación por cada salto de línea.
+- Agrupación por oraciones.
+- Separador manual configurable.
 
-1. No se sincronizan documentos por porcentaje de avance.
-2. No se ofrecen ediciones “completa” y “resumida” como si fueran equivalentes.
-3. Cada bloque conserva todas las intervenciones y acciones de su escena.
-4. Español y japonés tenían algunas divisiones adicionales de párrafo; se unieron divisiones contiguas sin eliminar texto.
-5. Alemán, italiano, hindi y ruso fueron reescritos a partir de la estructura completa, utilizando los documentos resumidos únicamente como referencia de tono y vocabulario.
-6. Las transliteraciones pertenecen al mismo bloque que el texto principal.
+## Persistencia
 
-## Comprobaciones automáticas realizadas
-
-- 10 idiomas cargados.
-- 6 capítulos cargados.
-- 75 identificadores únicos por idioma.
-- 0 bloques vacíos.
-- 0 identificadores faltantes o fuera de orden.
-- La cantidad de líneas internas coincide entre inglés, alemán, italiano, hindi y ruso en cada bloque.
-- Pinyin, transliteración hindi y transliteración rusa presentes en los 75 bloques correspondientes.
-- Sintaxis de `app.js` validada con Node.js.
-- Caché del service worker actualizado a `lectura-paralela-v3.0.0`.
-
-## Procedencia del contenido
-
-Ediciones completas usadas directamente:
-
-- Español
-- Inglés
-- Francés
-- Portugués brasileño
-- Japonés
-- Mandarín simplificado
-
-Ediciones reconstruidas y ampliadas para igualar la historia completa:
-
-- Alemán
-- Italiano
-- Hindi
-- Ruso
+- Guardado, lectura y eliminación con IndexedDB.
+- Exportación JSON de capítulos personalizados.
+- Importación con validación de identificadores, idiomas y conteos.
+- Los capítulos importados no pueden sustituir capítulos originales.
 
 ## Limitaciones conocidas
 
-- La retroalimentación de pronunciación depende de Web Speech Recognition y no funciona igual en todos los navegadores.
-- Las grabaciones se conservan solo durante la sesión; las notas sí quedan en almacenamiento local.
-- El rōmaji japonés necesita descargar un diccionario en la primera carga.
-- La aplicación no usa todavía un servicio fonético especializado por palabra o fonema.
+- La aplicación valida el número y orden de secciones, pero no puede comprobar automáticamente que una traducción exprese exactamente la misma idea.
+- El usuario debe revisar la vista previa y usar el separador manual cuando la segmentación automática no coincida entre idiomas.
+- Las grabaciones de voz siguen conservándose solo durante la sesión actual.
+- El rōmaji japonés automático requiere los recursos externos de Kuroshiro y Kuromoji durante la primera carga.
