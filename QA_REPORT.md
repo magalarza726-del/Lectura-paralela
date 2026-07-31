@@ -1,4 +1,4 @@
-# QA — Lectura paralela v0.4
+# QA — Lectura paralela v0.5
 
 ## Verificaciones estructurales
 
@@ -32,3 +32,13 @@
 - El usuario debe revisar la vista previa y usar el separador manual cuando la segmentación automática no coincida entre idiomas.
 - Las grabaciones de voz siguen conservándose solo durante la sesión actual.
 - El rōmaji japonés automático requiere los recursos externos de Kuroshiro y Kuromoji durante la primera carga.
+
+
+## Selector de vista
+
+- El estado `viewMode` se conserva en `localStorage` junto con capítulo, página, idiomas y tema.
+- Escritorio conserva el lector en dos columnas amplias.
+- Móvil horizontal usa un marco compacto y mantiene los idiomas lado a lado.
+- Móvil vertical apila los dos idiomas y compacta controles y navegación.
+- El selector actualiza `aria-pressed`, el texto del botón y el atributo `data-view` del documento.
+- En pantallas menores al formato elegido, el ancho se limita al viewport para evitar desbordamiento horizontal.

@@ -1,4 +1,4 @@
-const CACHE = 'lectura-paralela-v4.0.0';
+const CACHE = 'lectura-paralela-v5.0.0';
 const ASSETS = [
   './',
   './index.html',

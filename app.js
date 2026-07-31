@@ -4,11 +4,16 @@
   const data = window.STORY_DATA;
   if (!data) throw new Error('No se pudo cargar la historia.');
 
-  const STORAGE_KEY = 'lectura-paralela:v4';
-  const LEGACY_STORAGE_KEY = 'lectura-paralela:v3';
+  const STORAGE_KEY = 'lectura-paralela:v5';
+  const LEGACY_STORAGE_KEY = 'lectura-paralela:v4';
   const RESULTS_KEY = 'lectura-paralela:results:v3';
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const PARAGRAPHS_PER_PAGE = data.app.paragraphsPerPage || 4;
+  const VIEW_MODES = {
+    desktop: { label: 'Escritorio', icon: '▣' },
+    'mobile-landscape': { label: 'Móvil horizontal', icon: '▭' },
+    'mobile-portrait': { label: 'Móvil vertical', icon: '▯' }
+  };
 
   const elements = {
     chapter: document.getElementById('chapterSelect'),
@@ -33,6 +38,12 @@
     infoButton: document.getElementById('infoButton'),
     infoDialog: document.getElementById('infoDialog'),
     themeButton: document.getElementById('themeButton'),
+    viewButton: document.getElementById('viewButton'),
+    viewButtonIcon: document.getElementById('viewButtonIcon'),
+    viewButtonLabel: document.getElementById('viewButtonLabel'),
+    viewDialog: document.getElementById('viewDialog'),
+    viewClose: document.querySelector('.view-close'),
+    viewOptions: [...document.querySelectorAll('[data-view-mode]')],
     developerButton: document.getElementById('developerButton'),
     developerDialog: document.getElementById('developerDialog'),
     developerClose: document.querySelector('.developer-close'),
@@ -71,7 +82,8 @@
     pageIndex: Number.isInteger(saved.pageIndex) ? saved.pageIndex : 0,
     leftLanguage: languageCodes.includes(saved.leftLanguage) ? saved.leftLanguage : 'ja',
     rightLanguage: languageCodes.includes(saved.rightLanguage) ? saved.rightLanguage : 'de',
-    theme: saved.theme === 'night' ? 'night' : 'light'
+    theme: saved.theme === 'night' ? 'night' : 'light',
+    viewMode: Object.hasOwn(VIEW_MODES, saved.viewMode) ? saved.viewMode : inferViewMode()
   };
 
   let activeRecording = null;
@@ -85,6 +97,7 @@
 
   async function init() {
     document.documentElement.dataset.theme = state.theme;
+    applyViewMode();
     try {
       await window.DeveloperMode?.loadAndMerge(data);
     } catch (error) {
@@ -175,6 +188,14 @@
     elements.nextTop.addEventListener('click', () => goToPage(state.pageIndex + 1));
     elements.infoButton.addEventListener('click', () => elements.infoDialog.showModal());
     elements.themeButton.addEventListener('click', toggleTheme);
+    elements.viewButton.addEventListener('click', () => elements.viewDialog.showModal());
+    elements.viewClose.addEventListener('click', () => elements.viewDialog.close());
+    elements.viewOptions.forEach(option => {
+      option.addEventListener('click', () => changeViewMode(option.dataset.viewMode));
+    });
+    elements.viewDialog.addEventListener('click', event => {
+      if (event.target === elements.viewDialog) elements.viewDialog.close();
+    });
     elements.developerClose.addEventListener('click', () => elements.developerDialog.close());
     document.addEventListener('keydown', handleKeyboardNavigation);
   }
@@ -189,6 +210,36 @@
     state.theme = state.theme === 'night' ? 'light' : 'night';
     document.documentElement.dataset.theme = state.theme;
     persistState();
+  }
+
+  function inferViewMode() {
+    if (window.innerWidth <= 620) return 'mobile-portrait';
+    if (window.innerWidth <= 980) return 'mobile-landscape';
+    return 'desktop';
+  }
+
+  function applyViewMode() {
+    const mode = VIEW_MODES[state.viewMode] || VIEW_MODES.desktop;
+    document.documentElement.dataset.view = state.viewMode;
+    elements.viewButtonIcon.textContent = mode.icon;
+    elements.viewButtonLabel.textContent = mode.label;
+    elements.viewButton.setAttribute('aria-label', `Vista actual: ${mode.label}. Cambiar vista`);
+    elements.viewButton.title = `Vista actual: ${mode.label}`;
+    elements.viewOptions.forEach(option => {
+      const active = option.dataset.viewMode === state.viewMode;
+      option.classList.toggle('active', active);
+      option.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function changeViewMode(viewMode) {
+    if (!Object.hasOwn(VIEW_MODES, viewMode)) return;
+    state.viewMode = viewMode;
+    applyViewMode();
+    persistState();
+    elements.viewDialog.close();
+    showToast(`Vista ${VIEW_MODES[viewMode].label.toLowerCase()} activada.`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function changeChapter(chapterId) {
@@ -661,7 +712,8 @@
       pageIndex: state.pageIndex,
       leftLanguage: state.leftLanguage,
       rightLanguage: state.rightLanguage,
-      theme: state.theme
+      theme: state.theme,
+      viewMode: state.viewMode
     }));
   }
 

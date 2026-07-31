@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "canonicalLanguage": "en",
   "chapterBlockCounts": {
     "0": 9,
@@ -135,5 +135,10 @@
     ],
     "alignmentRule": "El primer idioma establece el conteo canónico; los demás idiomas deben coincidir.",
     "exportImport": "JSON de capítulos personalizados"
-  }
+  },
+  "viewModes": [
+    "desktop",
+    "mobile-landscape",
+    "mobile-portrait"
+  ]
 }

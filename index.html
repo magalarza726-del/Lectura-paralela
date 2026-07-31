@@ -35,6 +35,10 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="view-button" id="viewButton" type="button" aria-label="Cambiar vista de la aplicación" title="Cambiar vista">
+          <span class="view-button-icon" id="viewButtonIcon" aria-hidden="true">▣</span>
+          <span class="view-button-label" id="viewButtonLabel">Escritorio</span>
+        </button>
         <button class="developer-button" id="developerButton" type="button" aria-label="Abrir modo desarrollador" title="Modo desarrollador">DEV</button>
         <button class="icon-button" id="infoButton" type="button" aria-label="Información sobre las ediciones y la evaluación">?</button>
         <button class="icon-button" id="themeButton" type="button" aria-label="Cambiar modo de lectura">◐</button>
@@ -90,10 +94,55 @@
       <p><strong>Precisión</strong> estima cuántas palabras o caracteres fueron reconocidos correctamente.</p>
       <p><strong>Fluidez</strong> compara la duración de tu lectura con un ritmo de referencia.</p>
       <p class="dialog-note">Esta evaluación es básica y depende del reconocimiento de voz disponible en el navegador. No sustituye un análisis fonético especializado.</p>
+      <h2>Selector de vista</h2>
+      <p>El botón de vista permite cambiar entre Escritorio, Móvil horizontal y Móvil vertical. La elección se guarda en el navegador y modifica el ancho y la distribución del lector sin cambiar el contenido.</p>
       <h2>Modo desarrollador</h2>
       <p>Los capítulos personalizados se guardan en el navegador mediante IndexedDB. La primera lengua define la estructura canónica; los demás idiomas deben tener exactamente la misma cantidad de secciones. Puedes exportarlos a JSON para conservar una copia o moverlos a otro dispositivo.</p>
       <button class="dialog-button" value="close">Entendido</button>
     </form>
+  </dialog>
+
+
+  <dialog class="view-dialog" id="viewDialog">
+    <div class="view-dialog-shell">
+      <header class="view-dialog-header">
+        <div>
+          <p class="view-eyebrow">Vista de la aplicación</p>
+          <h2>Elige el formato de lectura</h2>
+          <p>La preferencia queda guardada y puedes cambiarla en cualquier momento.</p>
+        </div>
+        <button class="dialog-close view-close" type="button" aria-label="Cerrar selector de vista">×</button>
+      </header>
+
+      <div class="view-options" role="group" aria-label="Formatos de visualización">
+        <button class="view-option" type="button" data-view-mode="desktop" aria-pressed="false">
+          <span class="view-preview view-preview-desktop" aria-hidden="true"><i></i></span>
+          <span class="view-option-copy">
+            <strong>Escritorio</strong>
+            <small>Lectura amplia en dos páginas enfrentadas.</small>
+          </span>
+          <span class="view-check" aria-hidden="true">✓</span>
+        </button>
+
+        <button class="view-option" type="button" data-view-mode="mobile-landscape" aria-pressed="false">
+          <span class="view-preview view-preview-landscape" aria-hidden="true"><i></i></span>
+          <span class="view-option-copy">
+            <strong>Móvil horizontal</strong>
+            <small>Formato compacto manteniendo los dos idiomas lado a lado.</small>
+          </span>
+          <span class="view-check" aria-hidden="true">✓</span>
+        </button>
+
+        <button class="view-option" type="button" data-view-mode="mobile-portrait" aria-pressed="false">
+          <span class="view-preview view-preview-portrait" aria-hidden="true"><i></i></span>
+          <span class="view-option-copy">
+            <strong>Móvil vertical</strong>
+            <small>Los idiomas se muestran uno debajo del otro para leer cómodamente.</small>
+          </span>
+          <span class="view-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </div>
   </dialog>
 
 

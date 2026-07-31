@@ -1,8 +1,18 @@
-# Lectura paralela v0.4
+# Lectura paralela v0.5
 
 Aplicación web estática para estudiar una misma historia en dos idiomas a la vez, con audio por sección, grabación y evaluación básica de pronunciación.
 
-## Novedad principal: modo desarrollador
+## Novedad v0.5: selector de vista
+
+La barra superior incluye un botón de vista con tres formatos:
+
+- **Escritorio**: dos páginas amplias enfrentadas.
+- **Móvil horizontal**: interfaz compacta que mantiene ambos idiomas lado a lado.
+- **Móvil vertical**: los idiomas se apilan para facilitar la lectura en pantalla estrecha.
+
+La selección se guarda en `localStorage` y se mantiene al volver a abrir la app. En una computadora, los modos móviles también funcionan como previsualización del diseño.
+
+## Modo desarrollador
 
 El botón **DEV** abre un editor que permite crear capítulos nuevos y añadirlos idioma por idioma sin modificar los capítulos originales.
 
@@ -73,12 +83,13 @@ Idiomas disponibles:
 - Reproducción de la grabación durante la sesión.
 - Notas de precisión, fluidez y coincidencia sobre 100.
 - Tema claro y nocturno.
+- Selector persistente de vista: escritorio, móvil horizontal y móvil vertical.
 - PWA básica y compatibilidad con GitHub Pages.
 
 ## Publicar en GitHub Pages
 
 1. Descomprime el ZIP.
-2. Sube el contenido de la carpeta `lectura_paralela_web_v0.4` a la raíz del repositorio.
+2. Sube el contenido de la carpeta `lectura_paralela_web_v0.5` a la raíz del repositorio.
 3. En GitHub, abre **Settings → Pages**.
 4. Selecciona **Deploy from a branch**.
 5. Elige la rama principal y la carpeta raíz `/`.

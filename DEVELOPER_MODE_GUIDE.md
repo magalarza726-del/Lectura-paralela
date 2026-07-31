@@ -43,3 +43,8 @@ La traducción del otro idioma debe tener los separadores en los mismos puntos n
 ## Respaldo
 
 Pulsa **Exportar JSON** después de añadir contenido. Ese archivo contiene todos los capítulos personalizados y puede importarse en otro navegador mediante **Importar JSON**.
+
+
+## Comprobación visual
+
+Usa el selector de vista de la barra superior para revisar los capítulos personalizados en escritorio, móvil horizontal y móvil vertical. Los controles automáticos de audio y grabación permanecen disponibles en los tres formatos.
